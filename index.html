@@ -171,8 +171,8 @@
 
   <script>
     // === НАСТРОЙКИ РЕПОЗИТОРИЯ ===
-    const GITHUB_USER = "vibecodingman"; // <-- Впиши свой ник
-    const GITHUB_REPO = "ny-tree";       // <-- Впиши название репозитория
+    const GITHUB_USER = "vibecodingman";
+    const GITHUB_REPO = "new-year-tree.github.io";
     // ============================
 
     const treeBox = document.getElementById("treeBox");
@@ -243,7 +243,7 @@
         `Привет! Хочу повесить игрушку на ёлку 🎄\n\n\`\`\`json\n${payload}\n\`\`\`\n\n*Просто нажми зеленую кнопку "Submit new issue" ниже — бот всё сделает сам!*`
       );
 
-      const url = `https://github.com{vibecodingman}/${new-year-tree.github.io}/issues/new?title=${title}&body=${body}`;
+      const url = "https://github.com" + GITHUB_USER + "/" + GITHUB_REPO + "/issues/new?title=" + title + "&body=" + body;
       window.open(url, "_blank");
       modal.style.display = "none";
     };
