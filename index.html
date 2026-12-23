@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Общая Новогодняя Ёлка 🎄</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at bottom, #1b2735 0%, #090a0f 100%);
+      color: #fff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow-x: hidden;
+    }
+    header { text-align: center; padding: 20px; z-index: 2; }
+    h1 { font-size: 1.8rem; margin-bottom: 6px; text-shadow: 0 0 15px rgba(255,255,255,0.4); }
+    p.subtitle { color: #94a3b8; font-size: 0.95rem; }
+
+    /* Контейнер ёлки */
+    .tree-container {
+      position: relative;
+      width: 340px;
+      height: 460px;
+      margin: 10px auto;
+      cursor: crosshair;
+      user-select: none;
+      z-index: 2;
+    }
+    svg.tree { width: 100%; height: 100%; filter: drop-shadow(0 0 25px rgba(16, 185, 129, 0.25)); }
+
+    /* Игрушки */
+    .toy {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      font-size: 26px;
+      cursor: pointer;
+      transition: transform 0.2s;
+      filter: drop-shadow(0 0 8px rgba(255,255,255,0.6));
+      animation: sway 3s ease-in-out infinite alternate;
+    }
+    .toy:hover { transform: translate(-50%, -50%) scale(1.35); z-index: 10; }
+    @keyframes sway {
+      from { transform: translate(-50%, -50%) rotate(-5deg); }
+      to { transform: translate(-50%, -50%) rotate(5deg); }
+    }
+
+    /* Тултип при наведении/клике */
+    .tooltip {
+      position: fixed;
+      bottom: 20px;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid #334155;
+      padding: 12px 18px;
+      border-radius: 12px;
+      max-width: 90%;
+      text-align: center;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+      z-index: 20;
+      display: none;
+    }
+    .tooltip strong { color: #38bdf8; }
+
+    /* Модалка добавления */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      backdrop-filter: blur(4px);
+      align-items: center;
+      justify-content: center;
+      z-index: 30;
+    }
+    .modal-content {
+      background: #1e293b;
+      padding: 24px;
+      border-radius: 16px;
+      width: 90%;
+      max-width: 360px;
+      border: 1px solid #334155;
+    }
+    .modal h2 { font-size: 1.2rem; margin-bottom: 14px; }
+    .emojis { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .emoji-btn {
+      font-size: 24px;
+      background: #0f172a;
+      border: 2px solid transparent;
+      border-radius: 8px;
+      padding: 6px;
+      cursor: pointer;
+    }
+    .emoji-btn.active { border-color: #38bdf8; background: #1e3a8a; }
+    input[type="text"] {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #fff;
+      margin-bottom: 16px;
+    }
+    .actions { display: flex; gap: 10px; justify-content: flex-end; }
+    button.btn {
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .btn-primary { background: #22c55e; color: #052e16; }
+    .btn-cancel { background: #334155; color: #fff; }
+
+    /* Падающий снег */
+    .snowflake {
+      position: fixed;
+      top: -10px;
+      color: #fff;
+      opacity: 0.7;
+      pointer-events: none;
+      animation: fall linear infinite;
+    }
+    @keyframes fall { to { transform: translateY(105vh); } }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🎄 Community New Year Tree</h1>
+    <p class="subtitle">Кликни на ёлку, чтобы повесить свою игрушку через GitHub Issue</p>
+  </header>
+
+  <div class="tree-container" id="treeBox">
+    <svg class="tree" viewBox="0 0 200 260">
+      <!-- Ствол -->
+      <rect x="85" y="215" width="30" height="35" rx="4" fill="#5c3a21"/>
+      <!-- Ярусы ёлки -->
+      <polygon points="100,15 40,95 160,95" fill="#15803d"/>
+      <polygon points="100,55 25,155 175,155" fill="#166534"/>
+      <polygon points="100,105 10,220 190,220" fill="#14532d"/>
+      <!-- Звезда на макушке -->
+      <text x="100" y="22" font-size="24" text-anchor="middle">🌟</text>
+    </svg>
+  </div>
+
+  <div class="tooltip" id="tooltip"></div>
+
+  <!-- Модальное окно -->
+  <div class="modal" id="modal">
+    <div class="modal-content">
+      <h2>Повесить игрушку</h2>
+      <div class="emojis" id="emojiList">
+        <button class="emoji-btn active" data-emoji="🔴">🔴</button>
+        <button class="emoji-btn" data-emoji="🟡">🟡</button>
+        <button class="emoji-btn" data-emoji="🔵">🔵</button>
+        <button class="emoji-btn" data-emoji="⭐">⭐</button>
+        <button class="emoji-btn" data-emoji="🍊">🍊</button>
+        <button class="emoji-btn" data-emoji="❄️">❄️</button>
+        <button class="emoji-btn" data-emoji="🎁">🎁</button>
+      </div>
+      <input type="text" id="wishInput" maxlength="60" placeholder="Твоё пожелание (до 60 символов)...">
+      <div class="actions">
+        <button class="btn btn-cancel" id="closeModal">Отмена</button>
+        <button class="btn btn-primary" id="submitToy">Создать Issue 🚀</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // === НАСТРОЙКИ РЕПОЗИТОРИЯ ===
+    const GITHUB_USER = "vibecodingman"; // <-- Впиши свой ник
+    const GITHUB_REPO = "ny-tree";       // <-- Впиши название репозитория
+    // ============================
+
+    const treeBox = document.getElementById("treeBox");
+    const tooltip = document.getElementById("tooltip");
+    const modal = document.getElementById("modal");
+    const wishInput = document.getElementById("wishInput");
+    let selectedCoords = { x: 50, y: 50 };
+    let selectedEmoji = "🔴";
+
+    // Загрузка игрушек из toys.json
+    async function loadToys() {
+      try {
+        const res = await fetch(`toys.json?t=${Date.now()}`);
+        const toys = await res.json();
+        toys.forEach(toy => {
+          const el = document.createElement("div");
+          el.className = "toy";
+          el.style.left = toy.x + "%";
+          el.style.top = toy.y + "%";
+          el.textContent = toy.emoji;
+
+          const showInfo = (e) => {
+            e.stopPropagation();
+            tooltip.style.display = "block";
+            tooltip.innerHTML = `<strong>@${toy.author}:</strong> ${toy.text}`;
+          };
+          el.addEventListener("mouseenter", showInfo);
+          el.addEventListener("click", showInfo);
+          treeBox.appendChild(el);
+        });
+      } catch (e) {
+        console.error("Ошибка загрузки игрушек:", e);
+      }
+    }
+
+    // Клик по ёлке -> выбор координат
+    treeBox.addEventListener("click", (e) => {
+      const rect = treeBox.getBoundingClientRect();
+      selectedCoords.x = Math.round(((e.clientX - rect.left) / rect.width) * 100);
+      selectedCoords.y = Math.round(((e.clientY - rect.top) / rect.height) * 100);
+      modal.style.display = "flex";
+      wishInput.focus();
+    });
+
+    // Выбор эмодзи
+    document.querySelectorAll(".emoji-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".emoji-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedEmoji = btn.dataset.emoji;
+      });
+    });
+
+    document.getElementById("closeModal").onclick = () => modal.style.display = "none";
+
+    // Генерация ссылки на GitHub Issue
+    document.getElementById("submitToy").onclick = () => {
+      const text = wishInput.value.trim() || "С Новым годом!";
+      const payload = JSON.stringify({
+        x: selectedCoords.x,
+        y: selectedCoords.y,
+        emoji: selectedEmoji,
+        text: text
+      }, null, 2);
+
+      const title = encodeURIComponent(`Add Toy: ${selectedEmoji}`);
+      const body = encodeURIComponent(
+        `Привет! Хочу повесить игрушку на ёлку 🎄\n\n\`\`\`json\n${payload}\n\`\`\`\n\n*Просто нажми зеленую кнопку "Submit new issue" ниже — бот всё сделает сам!*`
+      );
+
+      const url = `https://github.com{vibecodingman}/${new-year-tree.github.io}/issues/new?title=${title}&body=${body}`;
+      window.open(url, "_blank");
+      modal.style.display = "none";
+    };
+
+    // Генератор снежинок
+    for (let i = 0; i < 35; i++) {
+      const snow = document.createElement("div");
+      snow.className = "snowflake";
+      snow.textContent = "❄";
+      snow.style.left = Math.random() * 100 + "vw";
+      snow.style.fontSize = (Math.random() * 12 + 8) + "px";
+      snow.style.animationDuration = (Math.random() * 5 + 5) + "s";
+      snow.style.animationDelay = Math.random() * 5 + "s";
+      document.body.appendChild(snow);
+    }
+
+    loadToys();
+  </script>
+</body>
+</html>
