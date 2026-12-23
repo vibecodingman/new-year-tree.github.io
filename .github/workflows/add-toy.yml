@@ -26,7 +26,6 @@ jobs:
             const body = process.env.ISSUE_BODY || "";
             const author = process.env.ISSUE_AUTHOR;
 
-            // Ищем JSON внутри тела Issue
             const match = body.match(/```json\s*([\s\(\S\)]*?)\s*```/);
             if (!match) {
               console.error("JSON не найден");
@@ -34,14 +33,15 @@ jobs:
             }
 
             const data = JSON.parse(match[1]);
-            const x = Math.min(90, Math.max(10, Number(data.x) || 50));
-            const y = Math.min(90, Math.max(15, Number(data.y) || 50));
-            const allowedEmojis = ["🔴", "🟡", "🔵", "⭐", "🍊", "❄️", "🎁", "🎄"];
-            const emoji = allowedEmojis.includes(data.emoji) ? data.emoji : "🔴";
-            const text = String(data.text || "С Новым годом!").slice(0, 60).replace(/[<>]/g, "");
+            const branch = Math.min(5, Math.max(1, Number(data.branch) || 1));
+            const x = Math.min(92, Math.max(8, Number(data.x) || 50));
+            const y = Math.min(85, Math.max(20, Number(data.y) || 50));
+            const allowedTypes = ["red-ball", "gold-ball", "blue-ball", "star", "gingerbread", "candy"];
+            const type = allowedTypes.includes(data.type) ? data.type : "red-ball";
+            const text = String(data.text || "С Новым годом!").slice(0, 80).replace(/[<>]/g, "");
 
             const toys = JSON.parse(fs.readFileSync("toys.json", "utf8"));
-            toys.push({ author, x, y, emoji, text });
+            toys.push({ branch, author, x, y, type, text });
 
             fs.writeFileSync("toys.json", JSON.stringify(toys, null, 2));
           '
@@ -51,7 +51,7 @@ jobs:
           git config --global user.name "New Year Bot"
           git config --global user.email "bot@https://github.com"
           git add toys.json
-          git commit -m "🎄 Add toy from @${{ github.event.issue.user.login }}"
+          git commit -m "🎄 Add toy to branch from @${{ github.event.issue.user.login }}"
           git push
 
       - name: Close Issue with reply
@@ -62,7 +62,7 @@ jobs:
               owner: context.repo.owner,
               repo: context.repo.repo,
               issue_number: context.issue.number,
-              body: "✨ **Готово!** Твоя игрушка добавлена в `toys.json` и появится на ёлке через 30 секунд!"
+              body: "✨ **Готово!** Твоя игрушка повешена на ветку и появится на сайте через 30 секунд!"
             });
             await github.rest.issues.update({
               owner: context.repo.owner,
