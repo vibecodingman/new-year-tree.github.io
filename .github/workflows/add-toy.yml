@@ -1,0 +1,72 @@
+name: Add Toy to Tree
+
+on:
+  issues:
+    types: [opened]
+
+jobs:
+  add-toy:
+    if: startsWith(github.event.issue.title, 'Add Toy')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Parse Issue and update toys.json
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          ISSUE_AUTHOR: ${{ github.event.issue.user.login }}
+        run: |
+          node -e '
+            const fs = require("fs");
+            const body = process.env.ISSUE_BODY || "";
+            const author = process.env.ISSUE_AUTHOR;
+
+            // Ищем JSON внутри тела Issue
+            const match = body.match(/```json\s*([\s\(\S\)]*?)\s*```/);
+            if (!match) {
+              console.error("JSON не найден");
+              process.exit(1);
+            }
+
+            const data = JSON.parse(match[1]);
+            const x = Math.min(90, Math.max(10, Number(data.x) || 50));
+            const y = Math.min(90, Math.max(15, Number(data.y) || 50));
+            const allowedEmojis = ["🔴", "🟡", "🔵", "⭐", "🍊", "❄️", "🎁", "🎄"];
+            const emoji = allowedEmojis.includes(data.emoji) ? data.emoji : "🔴";
+            const text = String(data.text || "С Новым годом!").slice(0, 60).replace(/[<>]/g, "");
+
+            const toys = JSON.parse(fs.readFileSync("toys.json", "utf8"));
+            toys.push({ author, x, y, emoji, text });
+
+            fs.writeFileSync("toys.json", JSON.stringify(toys, null, 2));
+          '
+
+      - name: Commit and push changes
+        run: |
+          git config --global user.name "New Year Bot"
+          git config --global user.email "bot@https://github.com"
+          git add toys.json
+          git commit -m "🎄 Add toy from @${{ github.event.issue.user.login }}"
+          git push
+
+      - name: Close Issue with reply
+        uses: actions/github-script@v7
+        with:
+          script: |
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body: "✨ **Готово!** Твоя игрушка добавлена в `toys.json` и появится на ёлке через 30 секунд!"
+            });
+            await github.rest.issues.update({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              state: "closed"
+            });
