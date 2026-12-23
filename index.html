@@ -3,264 +3,555 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Общая Новогодняя Ёлка 🎄</title>
+  <title>Community New Year Tree 2027 🎄</title>
   <style>
+    :root {
+      --bg-dark: #070b14;
+      --card-bg: rgba(15, 23, 42, 0.85);
+      --border: rgba(148, 163, 184, 0.2);
+      --gold: #fbbf24;
+      --accent: #38bdf8;
+    }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      background: radial-gradient(circle at bottom, #1b2735 0%, #090a0f 100%);
-      color: #fff;
+      background: radial-gradient(circle at 50% 20%, #162238 0%, #070b14 75%);
+      color: #f8fafc;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       min-height: 100vh;
+      overflow-x: hidden;
       display: flex;
       flex-direction: column;
       align-items: center;
-      overflow-x: hidden;
     }
-    header { text-align: center; padding: 20px; z-index: 2; }
-    h1 { font-size: 1.8rem; margin-bottom: 6px; text-shadow: 0 0 15px rgba(255,255,255,0.4); }
-    p.subtitle { color: #94a3b8; font-size: 0.95rem; }
 
-    /* Контейнер ёлки */
-    .tree-container {
-      position: relative;
-      width: 340px;
-      height: 460px;
-      margin: 10px auto;
-      cursor: crosshair;
-      user-select: none;
-      z-index: 2;
-    }
-    svg.tree { width: 100%; height: 100%; filter: drop-shadow(0 0 25px rgba(16, 185, 129, 0.25)); }
-
-    /* Игрушки */
-    .toy {
+    /* Звёзды и снег на фоне */
+    .snow-layer { position: fixed; inset: 0; pointer-events: none; z-index: 1; }
+    .snowflake {
       position: absolute;
-      transform: translate(-50%, -50%);
-      font-size: 26px;
-      cursor: pointer;
-      transition: transform 0.2s;
-      filter: drop-shadow(0 0 8px rgba(255,255,255,0.6));
-      animation: sway 3s ease-in-out infinite alternate;
+      top: -10px;
+      background: #fff;
+      border-radius: 50%;
+      opacity: 0.7;
+      animation: fall linear infinite;
     }
-    .toy:hover { transform: translate(-50%, -50%) scale(1.35); z-index: 10; }
-    @keyframes sway {
-      from { transform: translate(-50%, -50%) rotate(-5deg); }
-      to { transform: translate(-50%, -50%) rotate(5deg); }
+    @keyframes fall { to { transform: translateY(105vh); } }
+
+    header {
+      text-align: center;
+      padding: 24px 16px 10px;
+      z-index: 5;
+    }
+    h1 {
+      font-size: 2rem;
+      background: linear-gradient(to right, #fff, #fde68a, #38bdf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 6px;
+    }
+    .subtitle { color: #94a3b8; font-size: 0.95rem; }
+
+    /* === ЭКРАН 1: ОБЩАЯ ЁЛКА === */
+    #mainView {
+      position: relative;
+      width: 100%;
+      max-width: 700px;
+      height: 580px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      z-index: 5;
+      margin-top: 10px;
+    }
+    .tree-svg {
+      width: 420px;
+      height: 540px;
+      filter: drop-shadow(0 0 35px rgba(16, 185, 129, 0.2));
     }
 
-    /* Тултип при наведении/клике */
-    .tooltip {
+    /* Мерцающие огоньки на общей ёлке */
+    .garland-light { animation: blink 2s infinite alternate; }
+    .garland-light:nth-child(odd) { animation-delay: 0.7s; }
+    .garland-light:nth-child(3n) { animation-delay: 1.3s; }
+    @keyframes blink {
+      0% { opacity: 0.3; r: 2.5; }
+      100% { opacity: 1; r: 4; filter: drop-shadow(0 0 6px #fff); }
+    }
+
+    /* Таблички веток-комнат */
+    .branch-pin {
+      position: absolute;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      padding: 8px 14px;
+      border-radius: 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.6), 0 0 12px rgba(251, 191, 36, 0.2);
+      transition: all 0.25s ease;
+      transform: translate(-50%, -50%);
+      white-space: nowrap;
+    }
+    .branch-pin:hover {
+      transform: translate(-50%, -50%) scale(1.08);
+      border-color: var(--gold);
+      background: #1e293b;
+      box-shadow: 0 0 20px rgba(251, 191, 36, 0.5);
+      z-index: 15;
+    }
+    .badge {
+      background: var(--gold);
+      color: #0f172a;
+      padding: 2px 7px;
+      border-radius: 10px;
+      font-size: 0.75rem;
+      font-weight: 800;
+    }
+    /* === ЭКРАН 2: КОМНАТА ВЕТКИ === */
+    #branchView {
+      display: none;
+      width: 100%;
+      max-width: 1100px;
+      padding: 16px;
+      z-index: 5;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .branch-header {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      padding: 12px 20px;
+      border-radius: 16px;
+      backdrop-filter: blur(10px);
+    }
+    .back-btn {
+      background: #334155;
+      color: #fff;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: 0.2s;
+    }
+    .back-btn:hover { background: #475569; }
+
+    /* Сцена ветки (левая колонка) */
+    .branch-stage {
+      flex: 1 1 560px;
+      min-height: 460px;
+      background: radial-gradient(circle at 30% 30%, #132a24 0%, #091318 100%);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      position: relative;
+      overflow: hidden;
+      cursor: crosshair;
+      box-shadow: inset 0 0 60px rgba(0,0,0,0.8);
+    }
+    .stage-hint {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0,0,0,0.6);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    /* Кастомные CSS/SVG игрушки на ветке */
+    .ornament {
+      position: absolute;
+      transform: translate(-50%, -10%);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transform-origin: top center;
+      animation: swing 3.5s ease-in-out infinite alternate;
+      z-index: 5;
+    }
+    .ornament:hover { z-index: 20; filter: brightness(1.2); }
+    .ornament-string { width: 2px; height: 22px; background: rgba(255,255,255,0.4); }
+    .ornament-author {
+      margin-top: 4px;
+      font-size: 0.7rem;
+      background: rgba(0,0,0,0.7);
+      padding: 2px 6px;
+      border-radius: 6px;
+      color: #e2e8f0;
+    }
+    @keyframes swing {
+      from { transform: translate(-50%, -10%) rotate(-4deg); }
+      to { transform: translate(-50%, -10%) rotate(4deg); }
+    }
+
+    /* Чат ветки (правая колонка) */
+    .branch-chat {
+      flex: 1 1 360px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      max-height: 520px;
+      overflow-y: auto;
+      backdrop-filter: blur(10px);
+    }
+    .chat-title { font-size: 1.05rem; margin-bottom: 12px; color: var(--gold); }
+
+    /* Тултип пожелания */
+    .wish-popup {
       position: fixed;
-      bottom: 20px;
-      background: rgba(15, 23, 42, 0.95);
-      border: 1px solid #334155;
-      padding: 12px 18px;
-      border-radius: 12px;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid var(--gold);
+      padding: 14px 22px;
+      border-radius: 14px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+      z-index: 50;
+      display: none;
       max-width: 90%;
       text-align: center;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
-      z-index: 20;
-      display: none;
     }
-    .tooltip strong { color: #38bdf8; }
 
-    /* Модалка добавления */
+    /* Модалка добавления игрушки */
     .modal {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.75);
-      backdrop-filter: blur(4px);
+      background: rgba(0,0,0,0.8);
+      backdrop-filter: blur(5px);
       align-items: center;
       justify-content: center;
-      z-index: 30;
+      z-index: 60;
     }
-    .modal-content {
+    .modal-card {
       background: #1e293b;
-      padding: 24px;
-      border-radius: 16px;
-      width: 90%;
-      max-width: 360px;
       border: 1px solid #334155;
+      padding: 24px;
+      border-radius: 18px;
+      width: 90%;
+      max-width: 380px;
     }
-    .modal h2 { font-size: 1.2rem; margin-bottom: 14px; }
-    .emojis { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
-    .emoji-btn {
-      font-size: 24px;
+    .toy-selector {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 14px 0;
+    }
+    .toy-option {
       background: #0f172a;
       border: 2px solid transparent;
-      border-radius: 8px;
-      padding: 6px;
+      border-radius: 12px;
+      padding: 10px;
       cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      color: #cbd5e1;
+      font-size: 0.75rem;
     }
-    .emoji-btn.active { border-color: #38bdf8; background: #1e3a8a; }
+    .toy-option.active { border-color: var(--gold); background: #1e293b; }
     input[type="text"] {
       width: 100%;
-      padding: 10px;
-      border-radius: 8px;
+      padding: 12px;
+      border-radius: 10px;
       border: 1px solid #475569;
       background: #0f172a;
       color: #fff;
       margin-bottom: 16px;
     }
-    .actions { display: flex; gap: 10px; justify-content: flex-end; }
-    button.btn {
-      padding: 10px 16px;
-      border-radius: 8px;
-      border: none;
-      cursor: pointer;
-      font-weight: 600;
-    }
-    .btn-primary { background: #22c55e; color: #052e16; }
-    .btn-cancel { background: #334155; color: #fff; }
-
-    /* Падающий снег */
-    .snowflake {
-      position: fixed;
-      top: -10px;
-      color: #fff;
-      opacity: 0.7;
-      pointer-events: none;
-      animation: fall linear infinite;
-    }
-    @keyframes fall { to { transform: translateY(105vh); } }
+    .modal-btns { display: flex; justify-content: flex-end; gap: 10px; }
+    .btn-save { background: #22c55e; color: #052e16; border: none; padding: 10px 18px; border-radius: 10px; font-weight: 700; cursor: pointer; }
+    .btn-close { background: #334155; color: #fff; border: none; padding: 10px 16px; border-radius: 10px; cursor: pointer; }
   </style>
 </head>
 <body>
 
+  <div class="snow-layer" id="snowLayer"></div>
+
   <header>
     <h1>🎄 Community New Year Tree</h1>
-    <p class="subtitle">Кликни на ёлку, чтобы повесить свою игрушку через GitHub Issue</p>
+    <p class="subtitle">Выбери ветку, повесь свою игрушку и пообщайся в ламповом чате</p>
   </header>
 
-  <div class="tree-container" id="treeBox">
-    <svg class="tree" viewBox="0 0 200 260">
+  <!-- ЭКРАН 1: ОБЩАЯ ЁЛКА -->
+  <div id="mainView">
+    <svg class="tree-svg" viewBox="0 0 400 520">
+      <defs>
+        <linearGradient id="pineGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#15803d"/>
+          <stop offset="100%" stop-color="#064e3b"/>
+        </linearGradient>
+        <radialGradient id="starGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#fde047" stop-opacity="0.9"/>
+          <stop offset="100%" stop-color="#fde047" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+
+      <!-- Сугроб -->
+      <ellipse cx="200" cy="495" rx="180" ry="22" fill="#e2e8f0" opacity="0.15"/>
       <!-- Ствол -->
-      <rect x="85" y="215" width="30" height="35" rx="4" fill="#5c3a21"/>
-      <!-- Ярусы ёлки -->
-      <polygon points="100,15 40,95 160,95" fill="#15803d"/>
-      <polygon points="100,55 25,155 175,155" fill="#166534"/>
-      <polygon points="100,105 10,220 190,220" fill="#14532d"/>
+      <rect x="180" y="435" width="40" height="55" rx="6" fill="#451a03"/>
+
+      <!-- 5 пушистых ярусов ёлки -->
+      <path d="M200,45 Q140,120 95,145 Q150,155 200,145 Q250,155 305,145 Q260,120 200,45 Z" fill="url(#pineGrad)"/>
+      <path d="M200,105 Q125,190 70,220 Q140,235 200,220 Q260,235 330,220 Q275,190 200,105 Z" fill="url(#pineGrad)"/>
+      <path d="M200,175 Q110,270 45,305 Q130,320 200,305 Q270,320 355,305 Q290,270 200,175 Z" fill="url(#pineGrad)"/>
+      <path d="M200,250 Q95,350 25,390 Q120,408 200,390 Q280,408 375,390 Q305,350 200,250 Z" fill="url(#pineGrad)"/>
+      <path d="M200,325 Q80,425 10,460 Q110,478 200,460 Q290,478 390,460 Q320,425 200,325 Z" fill="url(#pineGrad)"/>
+
+      <!-- Подарки под ёлкой -->
+      <rect x="115" y="455" width="38" height="32" rx="4" fill="#dc2626"/>
+      <rect x="131" y="455" width="6" height="32" fill="#fbbf24"/>
+      <rect x="245" y="460" width="44" height="28" rx="4" fill="#2563eb"/>
+      <rect x="264" y="460" width="6" height="28" fill="#f8fafc"/>
+
       <!-- Звезда на макушке -->
-      <text x="100" y="22" font-size="24" text-anchor="middle">🌟</text>
+      <circle cx="200" cy="42" r="35" fill="url(#starGlow)"/>
+      <polygon points="200,14 207,32 226,32 211,43 216,61 200,50 184,61 189,43 174,32 193,32" fill="#fbbf24"/>
+
+      <!-- Огоньки гирлянды -->
+      <circle class="garland-light" cx="170" cy="115" r="3" fill="#fde047"/>
+      <circle class="garland-light" cx="230" cy="125" r="3" fill="#38bdf8"/>
+      <circle class="garland-light" cx="145" cy="190" r="3" fill="#f87171"/>
+      <circle class="garland-light" cx="205" cy="200" r="3" fill="#fde047"/>
+      <circle class="garland-light" cx="265" cy="185" r="3" fill="#4ade80"/>
+      <circle class="garland-light" cx="120" cy="275" r="3" fill="#38bdf8"/>
+      <circle class="garland-light" cx="195" cy="285" r="3" fill="#f87171"/>
+      <circle class="garland-light" cx="280" cy="270" r="3" fill="#fde047"/>
+      <circle class="garland-light" cx="95" cy="360" r="3" fill="#4ade80"/>
+      <circle class="garland-light" cx="180" cy="370" r="3" fill="#38bdf8"/>
+      <circle class="garland-light" cx="260" cy="365" r="3" fill="#f87171"/>
+      <circle class="garland-light" cx="315" cy="355" r="3" fill="#fde047"/>
     </svg>
+    <div id="branchPins"></div>
+  </div>
+  <!-- ЭКРАН 2: КОМНАТА ВЕТКИ -->
+  <div id="branchView">
+    <div class="branch-header">
+      <button class="back-btn" id="backToTree">← Назад к ёлке</button>
+      <h2 id="currentBranchTitle" style="font-size:1.2rem; color:#fde68a;">Ветка</h2>
+      <span id="branchToyCount" class="badge">0 игрушек</span>
+    </div>
+
+    <div class="branch-stage" id="branchStage">
+      <!-- Крупная хвойная ветка сверху -->
+      <svg width="100%" height="140" viewBox="0 0 600 140" preserveAspectRatio="none" style="position:absolute; top:0; left:0; pointer-events:none;">
+        <path d="M0,0 L600,0 L600,45 Q520,85 450,55 Q370,95 290,60 Q200,100 120,65 Q50,90 0,50 Z" fill="#064e3b"/>
+        <path d="M0,0 L600,0 L600,25 Q500,55 410,30 Q310,65 210,35 Q100,60 0,30 Z" fill="#15803d" opacity="0.85"/>
+        <circle class="garland-light" cx="80" cy="45" r="4" fill="#fde047"/>
+        <circle class="garland-light" cx="190" cy="55" r="4" fill="#38bdf8"/>
+        <circle class="garland-light" cx="310" cy="48" r="4" fill="#f87171"/>
+        <circle class="garland-light" cx="430" cy="58" r="4" fill="#4ade80"/>
+        <circle class="garland-light" cx="530" cy="42" r="4" fill="#fde047"/>
+      </svg>
+      <div id="ornamentsContainer"></div>
+      <div class="stage-hint">✨ Кликни в любое место под веткой, чтобы повесить свою игрушку</div>
+    </div>
+
+    <div class="branch-chat">
+      <div class="chat-title">💬 Ламповый чат этой ветки</div>
+      <div id="giscusContainer"></div>
+    </div>
   </div>
 
-  <div class="tooltip" id="tooltip"></div>
+  <div class="wish-popup" id="wishPopup"></div>
 
-  <!-- Модальное окно -->
-  <div class="modal" id="modal">
-    <div class="modal-content">
-      <h2>Повесить игрушку</h2>
-      <div class="emojis" id="emojiList">
-        <button class="emoji-btn active" data-emoji="🔴">🔴</button>
-        <button class="emoji-btn" data-emoji="🟡">🟡</button>
-        <button class="emoji-btn" data-emoji="🔵">🔵</button>
-        <button class="emoji-btn" data-emoji="⭐">⭐</button>
-        <button class="emoji-btn" data-emoji="🍊">🍊</button>
-        <button class="emoji-btn" data-emoji="❄️">❄️</button>
-        <button class="emoji-btn" data-emoji="🎁">🎁</button>
+  <!-- МОДАЛЬНОЕ ОКНО -->
+  <div class="modal" id="addModal">
+    <div class="modal-card">
+      <h3 style="margin-bottom:6px;">Повесить игрушку на ветку</h3>
+      <p style="font-size:0.82rem; color:#94a3b8;">Выбери украшение и напиши пожелание</p>
+      <div class="toy-selector" id="toySelector">
+        <div class="toy-option active" data-type="red-ball"><span>🔴</span>Рубин</div>
+        <div class="toy-option" data-type="gold-ball"><span>🟡</span>Золото</div>
+        <div class="toy-option" data-type="blue-ball"><span>🔵</span>Сапфир</div>
+        <div class="toy-option" data-type="star"><span>⭐</span>Звезда</div>
+        <div class="toy-option" data-type="gingerbread"><span>🍪</span>Пряник</div>
+        <div class="toy-option" data-type="candy"><span>🍬</span>Леденец</div>
       </div>
-      <input type="text" id="wishInput" maxlength="60" placeholder="Твоё пожелание (до 60 символов)...">
-      <div class="actions">
-        <button class="btn btn-cancel" id="closeModal">Отмена</button>
-        <button class="btn btn-primary" id="submitToy">Создать Issue 🚀</button>
+      <input type="text" id="wishText" maxlength="80" placeholder="Пожелание комьюнити (до 80 символов)...">
+      <div class="modal-btns">
+        <button class="btn-close" id="cancelModal">Отмена</button>
+        <button class="btn-save" id="confirmToy">Повесить через Issue 🚀</button>
       </div>
     </div>
   </div>
 
   <script>
-    // === НАСТРОЙКИ РЕПОЗИТОРИЯ ===
     const GITHUB_USER = "vibecodingman";
     const GITHUB_REPO = "new-year-tree.github.io";
-    // ============================
 
-    const treeBox = document.getElementById("treeBox");
-    const tooltip = document.getElementById("tooltip");
-    const modal = document.getElementById("modal");
-    const wishInput = document.getElementById("wishInput");
-    let selectedCoords = { x: 50, y: 50 };
-    let selectedEmoji = "🔴";
+    const BRANCHES = [
+      { id: 1, name: "🌟 Верхушка мечтателей", top: "24%", left: "52%" },
+      { id: 2, name: "💻 Уголок фронтенда", top: "40%", left: "35%" },
+      { id: 3, name: "⚙️ Берлога бэкенда", top: "53%", left: "65%" },
+      { id: 4, name: "☕ Ламповый чилл", top: "68%", left: "32%" },
+      { id: 5, name: "🎁 Подарки и тосты", top: "80%", left: "63%" }
+    ];
 
-    // Загрузка игрушек из toys.json
-    async function loadToys() {
+    const TOY_SVGS = {
+      "red-ball": `<svg width="42" height="42" viewBox="0 0 40 40"><circle cx="20" cy="22" r="15" fill="url(#rGrad)"/><ellipse cx="15" cy="16" rx="4" ry="2.5" fill="#fff" opacity="0.5" transform="rotate(-30 15 16)"/><rect x="17" y="4" width="6" height="4" fill="#fbbf24"/><defs><radialGradient id="rGrad" cx="35%" cy="35%"><stop offset="0%" stop-color="#fca5a5"/><stop offset="60%" stop-color="#dc2626"/><stop offset="100%" stop-color="#7f1d1d"/></radialGradient></defs></svg>`,
+      "gold-ball": `<svg width="42" height="42" viewBox="0 0 40 40"><circle cx="20" cy="22" r="15" fill="url(#gGrad)"/><ellipse cx="15" cy="16" rx="4" ry="2.5" fill="#fff" opacity="0.6" transform="rotate(-30 15 16)"/><rect x="17" y="4" width="6" height="4" fill="#cbd5e1"/><defs><radialGradient id="gGrad" cx="35%" cy="35%"><stop offset="0%" stop-color="#fef08a"/><stop offset="60%" stop-color="#eab308"/><stop offset="100%" stop-color="#854d0e"/></radialGradient></defs></svg>`,
+      "blue-ball": `<svg width="42" height="42" viewBox="0 0 40 40"><circle cx="20" cy="22" r="15" fill="url(#bGrad)"/><ellipse cx="15" cy="16" rx="4" ry="2.5" fill="#fff" opacity="0.5" transform="rotate(-30 15 16)"/><rect x="17" y="4" width="6" height="4" fill="#fbbf24"/><defs><radialGradient id="bGrad" cx="35%" cy="35%"><stop offset="0%" stop-color="#bae6fd"/><stop offset="60%" stop-color="#0284c7"/><stop offset="100%" stop-color="#0c4a6e"/></radialGradient></defs></svg>`,
+      "star": `<svg width="44" height="44" viewBox="0 0 40 40"><polygon points="20,4 25,15 37,16 28,24 31,36 20,30 9,36 12,24 3,16 15,15" fill="#fbbf24" stroke="#fef08a" stroke-width="1.5"/></svg>`,
+      "gingerbread": `<svg width="42" height="42" viewBox="0 0 40 40"><circle cx="20" cy="13" r="7" fill="#b45309"/><path d="M10,22 L30,22 M20,19 L20,31 M20,31 L14,38 M20,31 L26,38" stroke="#b45309" stroke-width="6" stroke-linecap="round"/><circle cx="18" cy="12" r="1" fill="#fff"/><circle cx="22" cy="12" r="1" fill="#fff"/><circle cx="20" cy="24" r="1.5" fill="#ef4444"/></svg>`,
+      "candy": `<svg width="42" height="42" viewBox="0 0 40 40"><path d="M16,35 L16,15 A6,6 0 0,1 28,15 L28,18" fill="none" stroke="#f8fafc" stroke-width="6" stroke-linecap="round"/><path d="M16,35 L16,15 A6,6 0 0,1 28,15 L28,18" fill="none" stroke="#ef4444" stroke-width="6" stroke-dasharray="4 4" stroke-linecap="round"/></svg>`
+    };
+
+    let allToys = [];
+    let currentBranch = null;
+    let clickPos = { x: 50, y: 45 };
+    let selectedType = "red-ball";
+
+    async function init() {
       try {
-        const res = await fetch(`toys.json?t=${Date.now()}`);
-        const toys = await res.json();
-        toys.forEach(toy => {
-          const el = document.createElement("div");
-          el.className = "toy";
-          el.style.left = toy.x + "%";
-          el.style.top = toy.y + "%";
-          el.textContent = toy.emoji;
-
-          const showInfo = (e) => {
-            e.stopPropagation();
-            tooltip.style.display = "block";
-            tooltip.innerHTML = `<strong>@${toy.author}:</strong> ${toy.text}`;
-          };
-          el.addEventListener("mouseenter", showInfo);
-          el.addEventListener("click", showInfo);
-          treeBox.appendChild(el);
-        });
+        const res = await fetch("toys.json?t=" + Date.now());
+        allToys = await res.json();
       } catch (e) {
-        console.error("Ошибка загрузки игрушек:", e);
+        allToys = [];
       }
+      renderMainTreePins();
     }
 
-    // Клик по ёлке -> выбор координат
-    treeBox.addEventListener("click", (e) => {
-      const rect = treeBox.getBoundingClientRect();
-      selectedCoords.x = Math.round(((e.clientX - rect.left) / rect.width) * 100);
-      selectedCoords.y = Math.round(((e.clientY - rect.top) / rect.height) * 100);
-      modal.style.display = "flex";
-      wishInput.focus();
-    });
-
-    // Выбор эмодзи
-    document.querySelectorAll(".emoji-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".emoji-btn").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        selectedEmoji = btn.dataset.emoji;
+    function renderMainTreePins() {
+      const container = document.getElementById("branchPins");
+      container.innerHTML = "";
+      BRANCHES.forEach(b => {
+        const count = allToys.filter(t => (t.branch || 1) === b.id).length;
+        const pin = document.createElement("div");
+        pin.className = "branch-pin";
+        pin.style.top = b.top;
+        pin.style.left = b.left;
+        pin.innerHTML = "<span>" + b.name + "</span><span class='badge'>" + count + "</span>";
+        pin.onclick = () => openBranch(b);
+        container.appendChild(pin);
       });
+    }
+
+    function openBranch(branch) {
+      currentBranch = branch;
+      document.getElementById("mainView").style.display = "none";
+      document.getElementById("branchView").style.display = "flex";
+      document.getElementById("currentBranchTitle").textContent = branch.name;
+
+      const branchToys = allToys.filter(t => (t.branch || 1) === branch.id);
+      document.getElementById("branchToyCount").textContent = branchToys.length + " игрушек";
+
+      const container = document.getElementById("ornamentsContainer");
+      container.innerHTML = "";
+      branchToys.forEach(toy => {
+        const el = document.createElement("div");
+        el.className = "ornament";
+        el.style.left = toy.x + "%";
+        el.style.top = toy.y + "%";
+        const svg = TOY_SVGS[toy.type] || TOY_SVGS["red-ball"];
+        el.innerHTML = "<div class='ornament-string'></div>" + svg + "<div class='ornament-author'>@" + toy.author + "</div>";
+
+        el.onclick = (e) => {
+          e.stopPropagation();
+          const popup = document.getElementById("wishPopup");
+          popup.style.display = "block";
+          popup.innerHTML = "<strong style='color:#38bdf8'>@" + toy.author + ":</strong> " + toy.text;
+        };
+        container.appendChild(el);
+      });
+
+      loadBranchChat(branch);
+    }
+
+    function loadBranchChat(branch) {
+      const chatBox = document.getElementById("giscusContainer");
+      chatBox.innerHTML = "<p style='font-size:0.85rem; color:#94a3b8; margin-bottom:10px;'>Обсуждение для <b>" + branch.name + "</b>. Авторизуйся через GitHub, чтобы написать сообщение:</p>";
+      const script = document.createElement("script");
+      script.src = "https://giscus.app";
+      script.setAttribute("data-repo", GITHUB_USER + "/" + GITHUB_REPO);
+      script.setAttribute("data-mapping", "specific");
+      script.setAttribute("data-term", "branch-" + branch.id);
+      script.setAttribute("data-reactions-enabled", "1");
+      script.setAttribute("data-theme", "dark_dimmed");
+      script.setAttribute("data-lang", "ru");
+      script.crossOrigin = "anonymous";
+      script.async = true;
+      chatBox.appendChild(script);
+    }
+
+    document.getElementById("backToTree").onclick = () => {
+      document.getElementById("branchView").style.display = "none";
+      document.getElementById("mainView").style.display = "flex";
+      document.getElementById("wishPopup").style.display = "none";
+    };
+
+    document.getElementById("branchStage").onclick = (e) => {
+      const rect = e.currentTarget.getBoundingClientRect();
+      clickPos.x = Math.round(((e.clientX - rect.left) / rect.width) * 100);
+      clickPos.y = Math.round(((e.clientY - rect.top) / rect.height) * 100);
+      document.getElementById("addModal").style.display = "flex";
+      document.getElementById("wishText").focus();
+    };
+
+    document.querySelectorAll(".toy-option").forEach(opt => {
+      opt.onclick = () => {
+        document.querySelectorAll(".toy-option").forEach(o => o.classList.remove("active"));
+        opt.classList.add("active");
+        selectedType = opt.dataset.type;
+      };
     });
 
-    document.getElementById("closeModal").onclick = () => modal.style.display = "none";
+    document.getElementById("cancelModal").onclick = () => {
+      document.getElementById("addModal").style.display = "none";
+    };
 
-    // Генерация ссылки на GitHub Issue
-    document.getElementById("submitToy").onclick = () => {
-      const text = wishInput.value.trim() || "С Новым годом!";
+    document.getElementById("confirmToy").onclick = () => {
+      const text = document.getElementById("wishText").value.trim() || "С Новым 2027 годом!";
       const payload = JSON.stringify({
-        x: selectedCoords.x,
-        y: selectedCoords.y,
-        emoji: selectedEmoji,
+        branch: currentBranch.id,
+        x: clickPos.x,
+        y: clickPos.y,
+        type: selectedType,
         text: text
       }, null, 2);
 
-      const title = encodeURIComponent(`Add Toy: ${selectedEmoji}`);
+      const title = encodeURIComponent("Add Toy: " + currentBranch.name);
       const body = encodeURIComponent(
-        `Привет! Хочу повесить игрушку на ёлку 🎄\n\n\`\`\`json\n${payload}\n\`\`\`\n\n*Просто нажми зеленую кнопку "Submit new issue" ниже — бот всё сделает сам!*`
+        "Вешаю игрушку на " + currentBranch.name + " 🎄\n\n```json\n" + payload + "\n```\n\nНажми Submit new issue — бот повесит игрушку через 30 секунд!"
       );
 
       const url = "https://github.com" + GITHUB_USER + "/" + GITHUB_REPO + "/issues/new?title=" + title + "&body=" + body;
       window.open(url, "_blank");
-      modal.style.display = "none";
+      document.getElementById("addModal").style.display = "none";
     };
 
-    // Генератор снежинок
-    for (let i = 0; i < 35; i++) {
-      const snow = document.createElement("div");
-      snow.className = "snowflake";
-      snow.textContent = "❄";
-      snow.style.left = Math.random() * 100 + "vw";
-      snow.style.fontSize = (Math.random() * 12 + 8) + "px";
-      snow.style.animationDuration = (Math.random() * 5 + 5) + "s";
-      snow.style.animationDelay = Math.random() * 5 + "s";
-      document.body.appendChild(snow);
+    const snowLayer = document.getElementById("snowLayer");
+    for (let i = 0; i < 45; i++) {
+      const flake = document.createElement("div");
+      flake.className = "snowflake";
+      const size = Math.random() * 4 + 2;
+      flake.style.width = size + "px";
+      flake.style.height = size + "px";
+      flake.style.left = Math.random() * 100 + "vw";
+      flake.style.animationDuration = (Math.random() * 6 + 6) + "s";
+      flake.style.animationDelay = Math.random() * 5 + "s";
+      snowLayer.appendChild(flake);
     }
 
-    loadToys();
+    init();
   </script>
 </body>
 </html>
