@@ -1,12 +1,12 @@
-name: Add Toy to Tree
+name: New Year Tree Bot
 
 on:
   issues:
     types: [opened]
 
 jobs:
-  add-toy:
-    if: startsWith(github.event.issue.title, 'Add Toy')
+  process-issue:
+    if: startsWith(github.event.issue.title, 'Add Toy') || startsWith(github.event.issue.title, 'Add Msg')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -16,42 +16,51 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Parse Issue and update toys.json
+      - name: Update JSON data
         env:
+          ISSUE_TITLE: ${{ github.event.issue.title }}
           ISSUE_BODY: ${{ github.event.issue.body }}
           ISSUE_AUTHOR: ${{ github.event.issue.user.login }}
         run: |
           node -e '
             const fs = require("fs");
+            const title = process.env.ISSUE_TITLE || "";
             const body = process.env.ISSUE_BODY || "";
             const author = process.env.ISSUE_AUTHOR;
 
             const match = body.match(/```json\s*([\s\(\S\)]*?)\s*```/);
-            if (!match) {
-              console.error("JSON не найден");
-              process.exit(1);
-            }
+            if (!match) process.exit(1);
 
             const data = JSON.parse(match[1]);
             const branch = Math.min(5, Math.max(1, Number(data.branch) || 1));
-            const x = Math.min(92, Math.max(8, Number(data.x) || 50));
-            const y = Math.min(85, Math.max(20, Number(data.y) || 50));
-            const allowedTypes = ["red-ball", "gold-ball", "blue-ball", "star", "gingerbread", "candy"];
-            const type = allowedTypes.includes(data.type) ? data.type : "red-ball";
-            const text = String(data.text || "С Новым годом!").slice(0, 80).replace(/[<>]/g, "");
 
-            const toys = JSON.parse(fs.readFileSync("toys.json", "utf8"));
-            toys.push({ branch, author, x, y, type, text });
+            if (title.startsWith("Add Toy")) {
+              const x = Math.min(92, Math.max(8, Number(data.x) || 50));
+              const y = Math.min(85, Math.max(20, Number(data.y) || 50));
+              const allowedTypes = ["red-ball", "gold-ball", "blue-ball", "star", "gingerbread", "candy"];
+              const type = allowedTypes.includes(data.type) ? data.type : "red-ball";
+              const text = String(data.text || "С Новым годом!").slice(0, 80).replace(/[<>]/g, "");
 
-            fs.writeFileSync("toys.json", JSON.stringify(toys, null, 2));
+              const toys = JSON.parse(fs.readFileSync("toys.json", "utf8"));
+              toys.push({ branch, author, x, y, type, text });
+              fs.writeFileSync("toys.json", JSON.stringify(toys, null, 2));
+            } else if (title.startsWith("Add Msg")) {
+              const text = String(data.text || "").trim().slice(0, 200).replace(/[<>]/g, "");
+              if (!text) process.exit(1);
+              const date = new Date().toLocaleDateString("ru-RU");
+
+              const msgs = JSON.parse(fs.readFileSync("messages.json", "utf8"));
+              msgs.push({ branch, author, text, time: date });
+              fs.writeFileSync("messages.json", JSON.stringify(msgs, null, 2));
+            }
           '
 
       - name: Commit and push changes
         run: |
           git config --global user.name "New Year Bot"
           git config --global user.email "bot@https://github.com"
-          git add toys.json
-          git commit -m "🎄 Add toy to branch from @${{ github.event.issue.user.login }}"
+          git add toys.json messages.json
+          git commit -m "🎄 Update tree data from @${{ github.event.issue.user.login }}"
           git push
 
       - name: Close Issue with reply
@@ -62,7 +71,7 @@ jobs:
               owner: context.repo.owner,
               repo: context.repo.repo,
               issue_number: context.issue.number,
-              body: "✨ **Готово!** Твоя игрушка повешена на ветку и появится на сайте через 30 секунд!"
+              body: "✨ **Готово!** Всё добавлено и появится на ёлке через 30 секунд!"
             });
             await github.rest.issues.update({
               owner: context.repo.owner,
