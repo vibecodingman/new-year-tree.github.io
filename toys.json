@@ -1,9 +1,10 @@
 [
   {
+    "branch": 1,
     "author": "vibecodingman",
     "x": 50,
-    "y": 35,
-    "emoji": "🎄",
-    "text": "С Новым 2027 годом! Hello wold!"
+    "y": 45,
+    "type": "gold-ball",
+    "text": "С Новым 2027 годом! Hello world!"
   }
 ]
