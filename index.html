@@ -1,207 +1,246 @@
-    <div class="branch-chat">
-      <div class="chat-title">💬 Ламповый чат этой ветки</div>
-      <div id="chatMessages" style="flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:10px; margin-bottom:12px; padding-right:4px;"></div>
-      <div style="display:flex; gap:8px;">
-        <input type="text" id="chatInput" maxlength="200" placeholder="Написать в ветку..." style="margin-bottom:0; flex:1;">
-        <button class="btn-save" id="sendChatBtn" style="padding:10px 14px;">🚀</button>
-      </div>
-    </div>
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#071522">
+  <meta name="description" content="Новогодняя ёлка — место для пожеланий, игрушек и тёплого общения.">
+  <title>Новогодняя ёлка — 2027</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="winter-background" aria-hidden="true">
+    <div class="winter-glow winter-glow-one"></div>
+    <div class="winter-glow winter-glow-two"></div>
+    <div class="mountains mountains-back"></div>
+    <div class="mountains mountains-front"></div>
+    <div class="snow-layer" id="snowLayer"></div>
   </div>
 
-  <div class="wish-popup" id="wishPopup"></div>
+  <div class="app-shell">
+    <header class="topbar glass">
+      <a class="brand" href="#" id="homeBrand">
+        <span class="brand-icon">✦</span>
+        <span>
+          <strong>Зимняя история</strong>
+          <small>Новый год · 2027</small>
+        </span>
+      </a>
 
-  <!-- МОДАЛЬНОЕ ОКНО -->
-  <div class="modal" id="addModal">
-    <div class="modal-card">
-      <h3 style="margin-bottom:6px;">Повесить игрушку на ветку</h3>
-      <p style="font-size:0.82rem; color:#94a3b8;">Выбери украшение и напиши пожелание</p>
+      <div class="topbar-actions">
+        <button class="sound-button" id="soundToggle" type="button" aria-label="Включить звуки">
+          <span id="soundIcon">♫</span>
+          <span id="soundLabel">Звук выключен</span>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section class="main-view" id="mainView">
+        <div class="intro">
+          <div class="eyebrow"><span></span> Зимняя сказка начинается</div>
+          <h1>Наша <em>новогодняя</em><br>ёлка</h1>
+          <p>Оставь здесь частичку своего тепла.<br>Каждая игрушка — чьё-то пожелание.</p>
+        </div>
+
+        <div class="tree-scene">
+          <div class="scene-stars" aria-hidden="true">
+            <span>✦</span><span>·</span><span>✧</span><span>·</span><span>✦</span>
+          </div>
+
+          <div class="tree-halo" aria-hidden="true"></div>
+
+          <div class="tree-wrap" id="treeWrap">
+            <div class="tree-star">★</div>
+
+            <div class="tree-garland" aria-hidden="true">
+              <svg viewBox="0 0 500 650" preserveAspectRatio="none">
+                <path class="garland-wire" d="M250 72 C185 125 320 150 250 205 C165 255 335 290 250 345 C155 400 345 440 250 495 C190 540 310 565 250 605"/>
+                <path class="garland-wire garland-wire-soft" d="M250 72 C185 125 320 150 250 205 C165 255 335 290 250 345 C155 400 345 440 250 495 C190 540 310 565 250 605"/>
+                <g class="garland-lights">
+                  <circle cx="250" cy="72" r="5"/>
+                  <circle cx="211" cy="115" r="4"/>
+                  <circle cx="278" cy="151" r="5"/>
+                  <circle cx="250" cy="205" r="5"/>
+                  <circle cx="198" cy="252" r="4"/>
+                  <circle cx="285" cy="290" r="5"/>
+                  <circle cx="250" cy="345" r="5"/>
+                  <circle cx="185" cy="393" r="4"/>
+                  <circle cx="300" cy="435" r="5"/>
+                  <circle cx="250" cy="495" r="5"/>
+                  <circle cx="218" cy="540" r="4"/>
+                  <circle cx="250" cy="605" r="5"/>
+                </g>
+              </svg>
+            </div>
+
+            <div class="tree-branches" aria-hidden="true">
+              <div class="tree-layer tree-layer-1"></div>
+              <div class="tree-layer tree-layer-2"></div>
+              <div class="tree-layer tree-layer-3"></div>
+              <div class="tree-layer tree-layer-4"></div>
+              <div class="tree-layer tree-layer-5"></div>
+              <div class="tree-trunk"></div>
+            </div>
+
+            <div class="main-ornaments" id="mainOrnaments"></div>
+            <div class="branch-pins" id="branchPins"></div>
+          </div>
+
+          <div class="tree-platform"></div>
+          <div class="tree-caption">
+            <span class="caption-line"></span>
+            <span>Ёлка нашего сообщества</span>
+            <span class="caption-line"></span>
+          </div>
+        </div>
+
+        <div class="main-bottom">
+          <div class="tree-stats glass">
+            <div class="stat">
+              <strong id="toyTotal">0</strong>
+              <span>игрушек</span>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat">
+              <strong id="messageTotal">0</strong>
+              <span>пожеланий</span>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat">
+              <strong>5</strong>
+              <span>волшебных веток</span>
+            </div>
+          </div>
+          <p class="hint">Нажми на одну из веток, чтобы заглянуть внутрь</p>
+        </div>
+      </section>
+
+      <section class="branch-view" id="branchView" hidden>
+        <div class="branch-header glass">
+          <button class="back-button" id="backToTree" type="button" aria-label="Назад к ёлке">←</button>
+          <div>
+            <div class="branch-eyebrow">Уголок нашей ёлки</div>
+            <h2 id="currentBranchTitle">Название ветки</h2>
+          </div>
+          <div class="branch-count" id="branchToyCount">0 игрушек</div>
+        </div>
+
+        <div class="room-scene">
+          <div class="room-window">
+            <div class="window-sky"></div>
+            <div class="window-snow"></div>
+            <div class="window-frame window-frame-v"></div>
+            <div class="window-frame window-frame-h"></div>
+            <div class="window-glow"></div>
+          </div>
+
+          <div class="room-garland room-garland-top"></div>
+          <div class="room-lamp"></div>
+          <div class="room-shelf">
+            <span>✦</span><span>❄</span><span>✧</span>
+          </div>
+          <div class="room-fireplace">
+            <div class="fireplace-mantel"></div>
+            <div class="fireplace-opening">
+              <div class="fire-glow"></div>
+              <div class="fire-flame"></div>
+            </div>
+          </div>
+          <div class="room-rug"></div>
+
+          <div class="room-content">
+            <div class="room-welcome">
+              <span class="room-welcome-icon">✧</span>
+              <span>Тёплое место для своих</span>
+            </div>
+
+            <div class="branch-stage" id="branchStage">
+              <div class="stage-instruction" id="stageInstruction">
+                <span>＋</span>
+                <strong>Добавить украшение</strong>
+                <small>Нажми на свободное место</small>
+              </div>
+              <div class="ornaments-container" id="ornamentsContainer"></div>
+            </div>
+
+            <div class="room-note">Каждая игрушка хранит чьё-то пожелание</div>
+          </div>
+        </div>
+
+        <section class="chat-panel glass">
+          <div class="chat-heading">
+            <div>
+              <span class="chat-eyebrow">Общение у камина</span>
+              <h3>Ламповый чат</h3>
+            </div>
+            <span class="chat-live"><i></i> Наша компания</span>
+          </div>
+
+          <div class="chat-messages" id="chatMessages">
+            <div class="chat-empty">Здесь пока тихо. Напиши первое сообщение!</div>
+          </div>
+
+          <div class="chat-compose">
+            <input
+              type="text"
+              id="chatInput"
+              maxlength="200"
+              placeholder="Написать что-нибудь тёплое..."
+              autocomplete="off"
+            >
+            <button id="sendChatBtn" type="button" aria-label="Отправить сообщение">➤</button>
+          </div>
+          <p class="chat-footnote">Сообщения появляются после обработки GitHub Actions.</p>
+        </section>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>Сделано с теплом и новогодним настроением</span>
+      <span>✦ 2027 ✦</span>
+    </footer>
+  </div>
+
+  <div class="wish-popup glass" id="wishPopup" role="status" aria-live="polite">
+    <button class="popup-close" id="closeWishPopup" type="button" aria-label="Закрыть">×</button>
+    <div id="wishPopupContent"></div>
+  </div>
+
+  <div class="modal" id="addModal" aria-hidden="true">
+    <div class="modal-backdrop" id="modalBackdrop"></div>
+    <div class="modal-card glass" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal-x" id="cancelModal" type="button" aria-label="Закрыть">×</button>
+      <div class="modal-decoration">✧</div>
+      <div class="modal-eyebrow">Маленькое новогоднее чудо</div>
+      <h3 id="modalTitle">Повесить игрушку</h3>
+      <p class="modal-description">Выбери украшение и оставь доброе пожелание.</p>
+
       <div class="toy-selector" id="toySelector">
-        <div class="toy-option active" data-type="red-ball"><span>🔴</span>Рубин</div>
-        <div class="toy-option" data-type="gold-ball"><span>🟡</span>Золото</div>
-        <div class="toy-option" data-type="blue-ball"><span>🔵</span>Сапфир</div>
-        <div class="toy-option" data-type="star"><span>⭐</span>Звезда</div>
-        <div class="toy-option" data-type="gingerbread"><span>🍪</span>Пряник</div>
-        <div class="toy-option" data-type="candy"><span>🍬</span>Леденец</div>
+        <button class="toy-option active" type="button" data-type="red-ball"><span>🔴</span><small>Рубин</small></button>
+        <button class="toy-option" type="button" data-type="gold-ball"><span>🟡</span><small>Золото</small></button>
+        <button class="toy-option" type="button" data-type="blue-ball"><span>🔵</span><small>Сапфир</small></button>
+        <button class="toy-option" type="button" data-type="star"><span>⭐</span><small>Звезда</small></button>
+        <button class="toy-option" type="button" data-type="gingerbread"><span>🍪</span><small>Пряник</small></button>
+        <button class="toy-option" type="button" data-type="candy"><span>🍬</span><small>Леденец</small></button>
       </div>
-      <input type="text" id="wishText" maxlength="80" placeholder="Пожелание комьюнити (до 80 символов)...">
-      <div class="modal-btns">
-        <button class="btn-close" id="cancelModal">Отмена</button>
-        <button class="btn-save" id="confirmToy">Повесить через Issue 🚀</button>
+
+      <label class="field-label" for="wishText">Твоё пожелание</label>
+      <input type="text" id="wishText" maxlength="80" placeholder="Пусть новый год принесёт...">
+      <div class="modal-actions">
+        <button class="btn-secondary" id="cancelModalBottom" type="button">Не сейчас</button>
+        <button class="btn-primary" id="confirmToy" type="button">Повесить игрушку <span>✦</span></button>
       </div>
+      <p class="modal-footnote">Для публикации откроется GitHub.</p>
     </div>
   </div>
 
-  <script>
-    const GITHUB_USER = "vibecodingman";
-    const GITHUB_REPO = "new-year-tree.github.io";
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-    const BRANCHES = [
-      { id: 1, name: "🌟 Верхушка мечтателей", top: "24%", left: "52%" },
-      { id: 2, name: "💻 Уголок фронтенда", top: "40%", left: "35%" },
-      { id: 3, name: "⚙️ Берлога бэкенда", top: "53%", left: "65%" },
-      { id: 4, name: "☕ Ламповый чилл", top: "68%", left: "32%" },
-      { id: 5, name: "🎁 Подарки и тосты", top: "80%", left: "63%" }
-    ];
-
-    const TOY_SVGS = {
-      "red-ball": `<svg width="42" height="42" viewBox="0 0 40 40"><circle cx="20" cy="22" r="15" fill="url(#rGrad)"/><ellipse cx="15" cy="16" rx="4" ry="2.5" fill="#fff" opacity="0.5" transform="rotate(-30 15 16)"/><rect x="17" y="4" width="6" height="4" fill="#fbbf24"/><defs><radialGradient id="rGrad" cx="35%" cy="35%"><stop offset="0%" stop-color="#fca5a5"/><stop offset="60%" stop-color="#dc2626"/><stop offset="100%" stop-color="#7f1d1d"/></radialGradient></defs></svg>`,
-      "gold-ball": `<svg width="42" height="42" viewBox="0 0 40 40"><circle cx="20" cy="22" r="15" fill="url(#gGrad)"/><ellipse cx="15" cy="16" rx="4" ry="2.5" fill="#fff" opacity="0.6" transform="rotate(-30 15 16)"/><rect x="17" y="4" width="6" height="4" fill="#cbd5e1"/><defs><radialGradient id="gGrad" cx="35%" cy="35%"><stop offset="0%" stop-color="#fef08a"/><stop offset="60%" stop-color="#eab308"/><stop offset="100%" stop-color="#854d0e"/></radialGradient></defs></svg>`,
-      "blue-ball": `<svg width="42" height="42" viewBox="0 0 40 40"><circle cx="20" cy="22" r="15" fill="url(#bGrad)"/><ellipse cx="15" cy="16" rx="4" ry="2.5" fill="#fff" opacity="0.5" transform="rotate(-30 15 16)"/><rect x="17" y="4" width="6" height="4" fill="#fbbf24"/><defs><radialGradient id="bGrad" cx="35%" cy="35%"><stop offset="0%" stop-color="#bae6fd"/><stop offset="60%" stop-color="#0284c7"/><stop offset="100%" stop-color="#0c4a6e"/></radialGradient></defs></svg>`,
-      "star": `<svg width="44" height="44" viewBox="0 0 40 40"><polygon points="20,4 25,15 37,16 28,24 31,36 20,30 9,36 12,24 3,16 15,15" fill="#fbbf24" stroke="#fef08a" stroke-width="1.5"/></svg>`,
-      "gingerbread": `<svg width="42" height="42" viewBox="0 0 40 40"><circle cx="20" cy="13" r="7" fill="#b45309"/><path d="M10,22 L30,22 M20,19 L20,31 M20,31 L14,38 M20,31 L26,38" stroke="#b45309" stroke-width="6" stroke-linecap="round"/><circle cx="18" cy="12" r="1" fill="#fff"/><circle cx="22" cy="12" r="1" fill="#fff"/><circle cx="20" cy="24" r="1.5" fill="#ef4444"/></svg>`,
-      "candy": `<svg width="42" height="42" viewBox="0 0 40 40"><path d="M16,35 L16,15 A6,6 0 0,1 28,15 L28,18" fill="none" stroke="#f8fafc" stroke-width="6" stroke-linecap="round"/><path d="M16,35 L16,15 A6,6 0 0,1 28,15 L28,18" fill="none" stroke="#ef4444" stroke-width="6" stroke-dasharray="4 4" stroke-linecap="round"/></svg>`
-    };
-
-    let allToys = [];
-    let allMessages = [];
-    let currentBranch = null;
-    let clickPos = { x: 50, y: 45 };
-    let selectedType = "red-ball";
-
-    async function init() {
-      try {
-        const [toysRes, msgsRes] = await Promise.all([
-          fetch("toys.json?t=" + Date.now()),
-          fetch("messages.json?t=" + Date.now())
-        ]);
-        allToys = await toysRes.json();
-        allMessages = await msgsRes.json();
-      } catch (e) {
-        console.warn("Данные загружены частично:", e);
-      }
-      renderMainTreePins();
-    }
-
-    function renderMainTreePins() {
-      const container = document.getElementById("branchPins");
-      container.innerHTML = "";
-      BRANCHES.forEach(b => {
-        const count = allToys.filter(t => (t.branch || 1) === b.id).length;
-        const pin = document.createElement("div");
-        pin.className = "branch-pin";
-        pin.style.top = b.top;
-        pin.style.left = b.left;
-        pin.innerHTML = "<span>" + b.name + "</span><span class='badge'>" + count + "</span>";
-        pin.onclick = () => openBranch(b);
-        container.appendChild(pin);
-      });
-    }
-
-    function openBranch(branch) {
-      currentBranch = branch;
-      document.getElementById("mainView").style.display = "none";
-      document.getElementById("branchView").style.display = "flex";
-      document.getElementById("currentBranchTitle").textContent = branch.name;
-
-      const branchToys = allToys.filter(t => (t.branch || 1) === branch.id);
-      document.getElementById("branchToyCount").textContent = branchToys.length + " игрушек";
-
-      const container = document.getElementById("ornamentsContainer");
-      container.innerHTML = "";
-      branchToys.forEach(toy => {
-        const el = document.createElement("div");
-        el.className = "ornament";
-        el.style.left = toy.x + "%";
-        el.style.top = toy.y + "%";
-        const svg = TOY_SVGS[toy.type] || TOY_SVGS["red-ball"];
-        el.innerHTML = "<div class='ornament-string'></div>" + svg + "<div class='ornament-author'>@" + toy.author + "</div>";
-
-        el.onclick = (e) => {
-          e.stopPropagation();
-          const popup = document.getElementById("wishPopup");
-          popup.style.display = "block";
-          popup.innerHTML = "<strong style='color:#38bdf8'>@" + toy.author + ":</strong> " + toy.text;
-        };
-        container.appendChild(el);
-      });
-
-      renderBranchChat(branch);
-    }
-
-    function renderBranchChat(branch) {
-      const chatBox = document.getElementById("chatMessages");
-      const branchMsgs = allMessages.filter(m => (m.branch || 1) === branch.id);
-      chatBox.innerHTML = "";
-
-      if (branchMsgs.length === 0) {
-        chatBox.innerHTML = "<div style='color:#64748b; font-size:0.85rem; text-align:center; margin-top:20px;'>Пока тихо... Напиши первое сообщение в эту ветку!</div>";
-        return;
-      }
-
-      branchMsgs.forEach(m => {
-        const item = document.createElement("div");
-        item.style.cssText = "background:rgba(30,41,59,0.7); padding:10px 12px; border-radius:12px; border:1px solid rgba(148,163,184,0.15);";
-        item.innerHTML = "<div style='display:flex; justify-content:space-between; font-size:0.75rem; margin-bottom:4px;'><strong style='color:#38bdf8;'>@" + m.author + "</strong><span style='color:#64748b;'>" + (m.time || "") + "</span></div><div style='font-size:0.88rem; color:#f1f5f9; line-height:1.4;'>" + m.text + "</div>";
-        chatBox.appendChild(item);
-      });
-    }
-
-    document.getElementById("sendChatBtn").onclick = () => {
-      const input = document.getElementById("chatInput");
-      const text = input.value.trim();
-      if (!text) return;
-
-      const payload = JSON.stringify({ branch: currentBranch.id, text: text }, null, 2);
-      const title = encodeURIComponent("Add Msg: " + currentBranch.name);
-      const body = encodeURIComponent("Сообщение в чат ветки **" + currentBranch.name + "** 💬\n\n```json\n" + payload + "\n```\n\n*Нажми Submit new issue — сообщение появится в чате через 30 секунд!*");
-      const url = "https://github.com/" + GITHUB_USER + "/" + GITHUB_REPO + "/issues/new?title=" + title + "&body=" + body;
-      window.open(url, "_blank");
-      input.value = "";
-    };
-
-    document.getElementById("backToTree").onclick = () => {
-      document.getElementById("branchView").style.display = "none";
-      document.getElementById("mainView").style.display = "flex";
-      document.getElementById("wishPopup").style.display = "none";
-    };
-
-    document.getElementById("branchStage").onclick = (e) => {
-      const rect = e.currentTarget.getBoundingClientRect();
-      clickPos.x = Math.round(((e.clientX - rect.left) / rect.width) * 100);
-      clickPos.y = Math.round(((e.clientY - rect.top) / rect.height) * 100);
-      document.getElementById("addModal").style.display = "flex";
-      document.getElementById("wishText").focus();
-    };
-
-    document.querySelectorAll(".toy-option").forEach(opt => {
-      opt.onclick = () => {
-        document.querySelectorAll(".toy-option").forEach(o => o.classList.remove("active"));
-        opt.classList.add("active");
-        selectedType = opt.dataset.type;
-      };
-    });
-
-    document.getElementById("cancelModal").onclick = () => {
-      document.getElementById("addModal").style.display = "none";
-    };
-
-    document.getElementById("confirmToy").onclick = () => {
-const text = document.getElementById("wishText").value.trim() || "С Новым 2027 годом!";
-const payload = JSON.stringify({
-branch: currentBranch.id,
-x: clickPos.x,
-y: clickPos.y,
-type: selectedType,
-text: text
-}, null, 2);
-const title = encodeURIComponent("Add Toy: " + currentBranch.name);
-const body = encodeURIComponent(
-"Вешаю игрушку на " + currentBranch.name + " 🎄\n\njson\n" + payload + "\n\n\nНажми Submit new issue — бот повесит игрушку через 30 секунд!"
-);
-const url = "https://github.com/" + GITHUB_USER + "/" + GITHUB_REPO + "/issues/new?title=" + title + "&body=" + body;
-window.open(url, "_blank");
-document.getElementById("addModal").style.display = "none";
-};
-const snowLayer = document.getElementById("snowLayer");
-for (let i = 0; i < 45; i++) {
-const flake = document.createElement("div");
-flake.className = "snowflake";
-const size = Math.random() * 4 + 2;
-flake.style.width = size + "px";
-flake.style.height = size + "px";
-flake.style.left = Math.random() * 100 + "vw";
-flake.style.animationDuration = (Math.random() * 6 + 6) + "s";
-flake.style.animationDelay = Math.random() * 5 + "s";
-snowLayer.appendChild(flake);
-}
-init();
+  <script src="app.js" defer></script>
+</body>
+</html>
