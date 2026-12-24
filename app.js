@@ -79,9 +79,12 @@ let selectedToyType = 'red-ball';
 let selectedPosition = { x: 50, y: 50 };
 let popupTimer = null;
 let refreshTimer = null;
+
 let audioContext = null;
-let ambientOscillator = null;
-let ambientGain = null;
+let masterGain = null;
+let musicTimer = null;
+let musicStep = 0;
+let nextNoteTime = 0;
 let soundEnabled = false;
 
 
@@ -657,10 +660,84 @@ function createSnow() {
 
 
 /* =========================================
-   ЗВУКИ И МУЗЫКА
+   ОРИГИНАЛЬНАЯ НОВОГОДНЯЯ МЕЛОДИЯ
 ========================================= */
 
-function startAmbientSound() {
+// Последовательность нот оригинальной мелодии.
+// Частоты указаны в герцах.
+
+const melody = [
+  523.25, 659.25, 783.99, 659.25,
+  587.33, 698.46, 880.00, 698.46,
+
+  523.25, 659.25, 783.99, 1046.50,
+  880.00, 783.99, 659.25, 587.33,
+
+  523.25, 587.33, 659.25, 783.99,
+  698.46, 659.25, 587.33, 523.25
+];
+
+function playMusicNote(frequency, time, duration, volume = 0.055) {
+  if (!audioContext || !masterGain) return;
+
+  const oscillator = audioContext.createOscillator();
+  const noteGain = audioContext.createGain();
+
+  oscillator.type = 'sine';
+  oscillator.frequency.setValueAtTime(frequency, time);
+
+  noteGain.gain.setValueAtTime(0.0001, time);
+  noteGain.gain.exponentialRampToValueAtTime(
+    volume,
+    time + 0.035
+  );
+  noteGain.gain.exponentialRampToValueAtTime(
+    0.0001,
+    time + duration
+  );
+
+  oscillator.connect(noteGain);
+  noteGain.connect(masterGain);
+
+  oscillator.start(time);
+  oscillator.stop(time + duration + 0.04);
+
+  oscillator.addEventListener('ended', () => {
+    oscillator.disconnect();
+    noteGain.disconnect();
+  }, { once: true });
+}
+
+function scheduleMusic() {
+  if (!audioContext || !masterGain) return;
+
+  while (nextNoteTime < audioContext.currentTime + 0.15) {
+    const note = melody[musicStep % melody.length];
+
+    // Основная мелодия — мягкие колокольчики.
+    playMusicNote(note, nextNoteTime, 0.38, 0.065);
+
+    // Низкий аккомпанемент.
+    if (musicStep % 4 === 0) {
+      playMusicNote(note / 2, nextNoteTime, 0.65, 0.025);
+    }
+
+    // Дополнительная высокая нота для праздничного звучания.
+    if (musicStep % 8 === 4) {
+      playMusicNote(
+        note * 2,
+        nextNoteTime,
+        0.22,
+        0.012
+      );
+    }
+
+    nextNoteTime += 0.42;
+    musicStep++;
+  }
+}
+
+async function startAmbientSound() {
   const AudioContextClass =
     window.AudioContext || window.webkitAudioContext;
 
@@ -670,52 +747,52 @@ function startAmbientSound() {
   }
 
   try {
-    audioContext = audioContext || new AudioContextClass();
+    if (!audioContext) {
+      audioContext = new AudioContextClass();
 
-    if (audioContext.state === 'suspended') {
-      audioContext.resume();
+      masterGain = audioContext.createGain();
+      masterGain.gain.value = 0.7;
+
+      masterGain.connect(audioContext.destination);
     }
 
-    if (ambientOscillator) {
+    if (audioContext.state === 'suspended') {
+      await audioContext.resume();
+    }
+
+    if (musicTimer) {
       return true;
     }
 
-    ambientOscillator = audioContext.createOscillator();
-    ambientGain = audioContext.createGain();
+    musicStep = 0;
+    nextNoteTime = audioContext.currentTime + 0.05;
 
-    ambientOscillator.type = 'sine';
-    ambientOscillator.frequency.value = 110;
+    // Запускаем планировщик мелодии.
+    scheduleMusic();
 
-    ambientGain.gain.value = 0.018;
-
-    ambientOscillator.connect(ambientGain);
-    ambientGain.connect(audioContext.destination);
-
-    ambientOscillator.start();
+    musicTimer = setInterval(scheduleMusic, 80);
 
     return true;
 
   } catch (error) {
-    console.error('Ошибка запуска звука:', error);
+    console.error('Ошибка запуска музыки:', error);
+    showToast('Не удалось включить музыку.');
     return false;
   }
 }
 
 function stopAmbientSound() {
-  if (ambientOscillator) {
-    try {
-      ambientOscillator.stop();
-      ambientOscillator.disconnect();
-    } catch (error) {
-      console.warn(error);
-    }
-
-    ambientOscillator = null;
+  if (musicTimer) {
+    clearInterval(musicTimer);
+    musicTimer = null;
   }
 
-  if (ambientGain) {
-    ambientGain.disconnect();
-    ambientGain = null;
+  if (masterGain && audioContext) {
+    masterGain.gain.setTargetAtTime(
+      0.0001,
+      audioContext.currentTime,
+      0.15
+    );
   }
 }
 
@@ -723,16 +800,20 @@ function toggleSound() {
   soundEnabled = !soundEnabled;
 
   if (soundEnabled) {
-    const started = startAmbientSound();
-
-    if (!started) {
-      soundEnabled = false;
-      return;
-    }
+    startAmbientSound().then(started => {
+      if (!started) {
+        soundEnabled = false;
+        updateSoundButton();
+      }
+    });
   } else {
     stopAmbientSound();
   }
 
+  updateSoundButton();
+}
+
+function updateSoundButton() {
   const button = $('soundToggle');
   const icon = $('soundIcon');
   const label = $('soundLabel');
@@ -740,7 +821,7 @@ function toggleSound() {
   if (button) {
     button.setAttribute(
       'aria-label',
-      soundEnabled ? 'Выключить звуки' : 'Включить звуки'
+      soundEnabled ? 'Выключить музыку' : 'Включить музыку'
     );
   }
 
@@ -750,8 +831,8 @@ function toggleSound() {
 
   if (label) {
     label.textContent = soundEnabled
-      ? 'Звук включён'
-      : 'Звук выключен';
+      ? 'Музыка включена'
+      : 'Музыка выключена';
   }
 }
 
