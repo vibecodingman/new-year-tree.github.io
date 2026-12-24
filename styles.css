@@ -1798,3 +1798,139 @@ main {
     transition-duration: .01ms !important;
   }
 }
+
+
+/* =========================================
+   НОВЫЙ ДИЗАЙН ИНТЕРАКТИВНЫХ ВЕТОК
+========================================= */
+
+.branch-pins {
+  z-index: 12;
+  pointer-events: none;
+}
+
+.branch-pin {
+  position: absolute;
+  width: 92px;
+  height: 54px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: transparent;
+  font-size: 0;
+  cursor: pointer;
+  pointer-events: auto;
+  transform: translate(-50%, -50%);
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  transition: filter .25s ease, transform .25s ease;
+}
+
+/* Силуэт настоящей хвойной лапы */
+.branch-pin::before {
+  content: "";
+  position: absolute;
+  inset: 3px 2px;
+  background:
+    repeating-linear-gradient(
+      145deg,
+      transparent 0 5px,
+      rgba(157, 211, 137, .32) 6px,
+      transparent 8px 11px
+    ),
+    linear-gradient(
+      145deg,
+      #6ba66a 0%,
+      #347d4c 28%,
+      #145536 65%,
+      #073b2a 100%
+    );
+  clip-path: polygon(
+    0 77%,
+    13% 56%,
+    8% 53%,
+    24% 43%,
+    18% 38%,
+    37% 31%,
+    31% 24%,
+    49% 24%,
+    53% 0,
+    62% 25%,
+    78% 12%,
+    73% 35%,
+    96% 28%,
+    82% 48%,
+    100% 58%,
+    78% 63%,
+    84% 83%,
+    58% 72%,
+    43% 100%,
+    30% 77%
+  );
+  filter: drop-shadow(0 3px 4px rgba(0,0,0,.4));
+  transition: filter .25s ease;
+}
+
+/* Центральная веточка */
+.branch-pin::after {
+  content: "";
+  position: absolute;
+  width: 76%;
+  height: 2px;
+  left: 12%;
+  top: 54%;
+  border-radius: 50%;
+  background: linear-gradient(
+    90deg,
+    #765333,
+    #b2a06c 48%,
+    #526d3c
+  );
+  transform: rotate(-15deg);
+  transform-origin: center;
+  opacity: .8;
+}
+
+/* Убираем старый стиль значков */
+.branch-pin .badge {
+  display: none !important;
+}
+
+.branch-pin:hover {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  transform: translate(-50%, -50%) scale(1.2);
+  filter: drop-shadow(0 0 9px rgba(143, 222, 137, .65));
+}
+
+.branch-pin:hover::before {
+  filter:
+    brightness(1.3)
+    drop-shadow(0 0 7px rgba(155, 225, 137, .7));
+}
+
+.branch-pin:focus-visible {
+  outline: 2px solid #e8d49b;
+  outline-offset: 5px;
+  border-radius: 50%;
+}
+
+/* Мобильные устройства */
+@media (max-width: 700px) {
+  .branch-pin {
+    width: 76px;
+    height: 46px;
+    padding: 0;
+    font-size: 0;
+  }
+}
+
+@media (max-width: 390px) {
+  .branch-pin {
+    width: 66px;
+    height: 40px;
+  }
+}
