@@ -1598,3 +1598,335 @@ main {
     transition-duration: .01ms !important;
   }
 }
+
+
+/* =========================================
+   INOMESTO WINTER TREE — REALISTIC UPGRADE
+   Добавить в самый конец styles.css
+========================================= */
+
+/* Глубина и объём ёлки */
+.tree-wrap {
+  isolation: isolate;
+  filter: drop-shadow(0 22px 24px rgba(0, 0, 0, .28));
+}
+
+.tree-branches {
+  filter: drop-shadow(0 12px 12px rgba(0, 0, 0, .2));
+}
+
+.tree-layer {
+  position: absolute;
+  overflow: visible;
+  background-color: #075b38;
+  background-image:
+    radial-gradient(ellipse at 50% 12%, rgba(116, 190, 113, .55), transparent 38%),
+    radial-gradient(ellipse at 20% 45%, rgba(39, 133, 75, .6), transparent 35%),
+    radial-gradient(ellipse at 78% 48%, rgba(0, 35, 26, .65), transparent 42%),
+    repeating-linear-gradient(
+      112deg,
+      transparent 0 3px,
+      rgba(1, 39, 26, .28) 3px 4px,
+      transparent 4px 7px
+    ),
+    linear-gradient(135deg, #176b43, #06452f 55%, #022c22);
+  box-shadow:
+    inset 0 8px 13px rgba(151, 218, 145, .15),
+    inset 0 -18px 22px rgba(0, 15, 12, .38),
+    0 9px 13px rgba(0, 0, 0, .18);
+}
+
+/* Тонкие хвойные иголки */
+.tree-layer::before,
+.tree-layer::after {
+  content: "";
+  position: absolute;
+  inset: 3% 2%;
+  pointer-events: none;
+  background-image:
+    repeating-linear-gradient(
+      68deg,
+      transparent 0 5px,
+      rgba(139, 202, 125, .55) 5px 6px,
+      transparent 6px 10px
+    ),
+    repeating-linear-gradient(
+      112deg,
+      transparent 0 7px,
+      rgba(0, 28, 20, .5) 7px 8px,
+      transparent 8px 12px
+    );
+  opacity: .7;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .3));
+}
+
+.tree-layer::after {
+  inset: 8% 5%;
+  background-image:
+    radial-gradient(ellipse, rgba(174, 218, 145, .65) 0 1px, transparent 2px),
+    radial-gradient(ellipse, rgba(1, 35, 23, .75) 0 1px, transparent 2px);
+  background-size: 13px 11px, 17px 14px;
+  opacity: .45;
+}
+
+/* Различная глубина ярусов */
+.tree-layer-1 {
+  filter: brightness(1.13);
+}
+
+.tree-layer-2 {
+  filter: brightness(1.06);
+}
+
+.tree-layer-3 {
+  filter: brightness(.98);
+}
+
+.tree-layer-4 {
+  filter: brightness(.91);
+}
+
+.tree-layer-5 {
+  filter: brightness(.84);
+}
+
+/* Верхушка */
+.tree-star {
+  z-index: 8;
+  color: #ffe9a1;
+  text-shadow:
+    0 0 7px #fff2b0,
+    0 0 18px #ffcf65,
+    0 0 38px rgba(255, 190, 65, .9);
+  animation: treeStarGlow 3s ease-in-out infinite;
+}
+
+@keyframes treeStarGlow {
+  0%, 100% {
+    filter: brightness(1);
+    transform: translateX(-50%) scale(1);
+  }
+  50% {
+    filter: brightness(1.5);
+    transform: translateX(-50%) scale(1.1);
+  }
+}
+
+/* Гирлянда */
+.tree-garland {
+  z-index: 5;
+  pointer-events: none;
+  overflow: visible;
+  filter: drop-shadow(0 0 5px rgba(255, 194, 94, .55));
+}
+
+.tree-garland svg {
+  overflow: visible;
+}
+
+.garland-wire {
+  fill: none;
+  stroke: rgba(31, 29, 19, .9);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+.garland-wire-soft {
+  stroke: rgba(255, 208, 112, .3);
+  stroke-width: 5;
+  filter: blur(3px);
+}
+
+.garland-lights circle {
+  fill: #ffe6a0;
+  stroke: rgba(255, 226, 151, .7);
+  stroke-width: 2;
+  filter:
+    drop-shadow(0 0 4px #ffe7a4)
+    drop-shadow(0 0 9px #ffbd55);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: garlandTwinkle 2.2s ease-in-out infinite;
+}
+
+.garland-lights circle:nth-child(2n) {
+  animation-delay: -.7s;
+  fill: #fff3ca;
+}
+
+.garland-lights circle:nth-child(3n) {
+  animation-delay: -1.3s;
+  fill: #ffd18a;
+}
+
+.garland-lights circle:nth-child(4n) {
+  animation-delay: -.3s;
+}
+
+@keyframes garlandTwinkle {
+  0%, 100% {
+    opacity: .55;
+    filter: drop-shadow(0 0 3px #ffd78b);
+    transform: scale(.85);
+  }
+  50% {
+    opacity: 1;
+    filter:
+      drop-shadow(0 0 7px #fff0bd)
+      drop-shadow(0 0 17px #ffc45f);
+    transform: scale(1.3);
+  }
+}
+
+/* Световые ореолы на ёлке */
+.tree-halo {
+  background:
+    radial-gradient(
+      ellipse,
+      rgba(255, 196, 103, .16),
+      rgba(255, 196, 103, .045) 42%,
+      transparent 72%
+    );
+  filter: blur(12px);
+  animation: haloPulse 5s ease-in-out infinite;
+}
+
+@keyframes haloPulse {
+  0%, 100% { opacity: .65; transform: scale(.96); }
+  50% { opacity: 1; transform: scale(1.05); }
+}
+
+/* Объёмные игрушки */
+.main-ornament,
+.ornament {
+  z-index: 7;
+  border: 0;
+  cursor: pointer;
+  filter: drop-shadow(0 4px 4px rgba(0, 0, 0, .35));
+  transition: transform .25s ease, filter .25s ease;
+}
+
+.main-ornament:hover,
+.ornament:hover {
+  transform: scale(1.3);
+  filter:
+    drop-shadow(0 0 8px rgba(255, 225, 160, .9))
+    drop-shadow(0 5px 5px rgba(0, 0, 0, .35));
+}
+
+.main-ornament::after,
+.ornament::after {
+  content: "";
+  position: absolute;
+  width: 30%;
+  height: 20%;
+  left: 18%;
+  top: 12%;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .7);
+  filter: blur(2px);
+  pointer-events: none;
+}
+
+/* Светящиеся отражения */
+.main-ornament:nth-child(3n),
+.ornament:nth-child(3n) {
+  animation: ornamentFloat 4s ease-in-out infinite;
+}
+
+.main-ornament:nth-child(3n + 1),
+.ornament:nth-child(3n + 1) {
+  animation: ornamentFloat 5s ease-in-out infinite reverse;
+}
+
+@keyframes ornamentFloat {
+  0%, 100% { margin-top: 0; }
+  50% { margin-top: -3px; }
+}
+
+/* Снег */
+.snowflake {
+  position: absolute;
+  top: -15px;
+  color: rgba(255, 255, 255, .9);
+  user-select: none;
+  pointer-events: none;
+  animation: snowFall linear infinite;
+  text-shadow: 0 0 7px rgba(255, 255, 255, .65);
+}
+
+@keyframes snowFall {
+  0% {
+    transform: translate3d(0, -5vh, 0) rotate(0);
+  }
+  50% {
+    transform: translate3d(25px, 50vh, 0) rotate(180deg);
+  }
+  100% {
+    transform: translate3d(-15px, 110vh, 0) rotate(360deg);
+  }
+}
+
+/* Комната: дополнительное тёплое освещение */
+.room-scene {
+  position: relative;
+  isolation: isolate;
+}
+
+.room-scene::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse at 78% 80%,
+      rgba(255, 128, 52, .16),
+      transparent 38%
+    ),
+    radial-gradient(
+      ellipse at 18% 18%,
+      rgba(116, 177, 255, .12),
+      transparent 42%
+    );
+}
+
+.fire-glow {
+  animation: fireGlow 2.4s ease-in-out infinite alternate;
+}
+
+@keyframes fireGlow {
+  from {
+    opacity: .65;
+    transform: scale(.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+/* Glassmorphism */
+.glass {
+  background: rgba(14, 31, 45, .55);
+  border: 1px solid rgba(255, 255, 255, .13);
+  box-shadow:
+    0 12px 35px rgba(0, 0, 0, .18),
+    inset 0 1px 0 rgba(255, 255, 255, .08);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+/* Уменьшение анимации по настройкам устройства */
+@media (prefers-reduced-motion: reduce) {
+  .tree-star,
+  .garland-lights circle,
+  .tree-halo,
+  .snowflake,
+  .fire-glow,
+  .main-ornament,
+  .ornament {
+    animation: none !important;
+  }
+}
