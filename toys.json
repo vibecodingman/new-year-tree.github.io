@@ -6,5 +6,13 @@
     "y": 45,
     "type": "gold-ball",
     "text": "С Новым 2027 годом! Hello world!"
+  },
+  {
+    "branch": 4,
+    "author": "vibecodingman",
+    "x": 49,
+    "y": 39,
+    "type": "red-ball",
+    "text": "Йоу"
   }
 ]
